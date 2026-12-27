@@ -15,11 +15,17 @@ import roomokh.android.ui.login.LoginScreen
 import roomokh.android.ui.login.LoginViewModel
 import roomokh.android.ui.otp.OtpScreen
 import roomokh.android.ui.otp.OtpViewModel
+import roomokh.android.ui.speed.SpeedTestScreen
+import roomokh.android.ui.speed.SpeedTestViewModel
 
 private object Routes {
     const val LOGIN = "login"
     const val OTP = "otp"
     const val DASHBOARD = "dashboard"
+    const val SPEED = "speed/{plan}"
+
+    /** Zero means the plan speed is unknown. */
+    fun speed(planMbps: Int?) = "speed/${planMbps ?: 0}"
 }
 
 /**
@@ -66,11 +72,22 @@ fun RoomokhApp(container: AppContainer, authenticated: Boolean) {
             val viewModel: DashboardViewModel = viewModel(factory = factory)
             DashboardScreen(
                 viewModel = viewModel,
+                lastSpeed = remember(it) { container.speedStore.load() },
+                onSpeedTest = { plan -> navController.navigate(Routes.speed(plan)) },
                 onSignedOut = {
                     navController.navigate(Routes.LOGIN) {
                         popUpTo(Routes.DASHBOARD) { inclusive = true }
                     }
                 },
+            )
+        }
+
+        composable(Routes.SPEED) { entry ->
+            val viewModel: SpeedTestViewModel = viewModel(factory = factory)
+            SpeedTestScreen(
+                viewModel = viewModel,
+                planMbps = entry.arguments?.getString("plan")?.toIntOrNull()?.takeIf { it > 0 },
+                onBack = { navController.popBackStack() },
             )
         }
     }
@@ -100,6 +117,9 @@ private class AppViewModelFactory(
                 container.authRepository,
                 container.sessionManager,
             ) as T
+
+        modelClass.isAssignableFrom(SpeedTestViewModel::class.java) ->
+            SpeedTestViewModel(container.speedEngine, container.speedStore) as T
 
         else -> error("Unknown ViewModel class: ${modelClass.name}")
     }

@@ -19,8 +19,4 @@ object Insights {
     /** Average daily allowance until the reset, or null when it cannot be told. */
     fun gbPerDay(remainingGb: Double?, daysLeft: Int): Double? =
         if (remainingGb == null || remainingGb < 0 || daysLeft <= 0) null else remainingGb / daysLeft
-
-    /** Days of the contract already used, or null when inconsistent or unknown. */
-    fun daysUsed(totalDays: Int?, daysLeft: Int?): Int? =
-        if (totalDays == null || daysLeft == null || daysLeft > totalDays) null else totalDays - daysLeft
 }

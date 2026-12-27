@@ -1,6 +1,18 @@
 package roomokh.android.ui.dashboard
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,19 +55,24 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import roomokh.android.R
 import roomokh.android.core.Insights
 import roomokh.android.data.model.ContractTime
 import roomokh.android.data.model.ServiceDashboard
 import roomokh.android.data.model.ServiceStatus
+import roomokh.android.speedtest.SpeedResult
 import roomokh.android.ui.common.UiText
 import roomokh.android.ui.components.MessageBanner
+import roomokh.android.ui.speed.formatMbps
+import roomokh.android.ui.speed.formatWhen
 import roomokh.android.ui.theme.Accent
 import roomokh.android.ui.theme.Danger
 import roomokh.android.ui.theme.Ink
 import roomokh.android.ui.theme.InkMuted
 import roomokh.android.ui.theme.Outline
+import roomokh.android.ui.theme.StatusBar
 import roomokh.android.ui.theme.Success
 import roomokh.android.ui.theme.Surface
 import roomokh.android.ui.theme.SurfaceMuted
@@ -69,6 +86,8 @@ private const val MISSING = "\u2014"
 @Composable
 fun DashboardScreen(
     viewModel: DashboardViewModel,
+    lastSpeed: SpeedResult?,
+    onSpeedTest: (planMbps: Int?) -> Unit,
     onSignedOut: () -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -77,7 +96,13 @@ fun DashboardScreen(
         if (state.signedOut) onSignedOut()
     }
 
-    DashboardContent(state = state, onRefresh = viewModel::refresh, onLogout = viewModel::logout)
+    DashboardContent(
+        state = state,
+        onRefresh = viewModel::refresh,
+        onLogout = viewModel::logout,
+        lastSpeed = lastSpeed,
+        onSpeedTest = { onSpeedTest(state.data?.planMbps) },
+    )
 }
 
 @Composable
@@ -85,6 +110,8 @@ private fun DashboardContent(
     state: DashboardUiState,
     onRefresh: () -> Unit,
     onLogout: () -> Unit,
+    lastSpeed: SpeedResult?,
+    onSpeedTest: () -> Unit,
 ) {
     var confirmLogout by rememberSaveable { mutableStateOf(false) }
 
@@ -93,7 +120,7 @@ private fun DashboardContent(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp),
+                .padding(start = 16.dp, end = 16.dp, top = 4.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Header(state, onRefresh, onLogout = { confirmLogout = true })
@@ -115,6 +142,10 @@ private fun DashboardContent(
                     CircularProgressIndicator(color = Accent)
                 }
             }
+
+            SpeedCard(lastSpeed, onSpeedTest)
+
+            Footer()
         }
 
         // Floats over the content so nothing shifts when it goes away.
@@ -150,14 +181,26 @@ private fun DashboardContent(
 @Composable
 private fun Header(state: DashboardUiState, onRefresh: () -> Unit, onLogout: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        BrandMark()
+        Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                text = stringResource(R.string.dashboard_title),
+                text = stringResource(R.string.app_name),
                 style = MaterialTheme.typography.titleLarge,
                 color = Ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
             val username = state.data?.username ?: MISSING
-            Caption(stringResource(R.string.username_value, username))
+            val description = stringResource(R.string.username_value, username)
+            Text(
+                text = username,
+                style = MaterialTheme.typography.labelMedium,
+                color = InkMuted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.semantics { contentDescription = description },
+            )
         }
         state.data?.let { StatusChip(it.status) }
         IconButton(onClick = onRefresh, enabled = !state.isLoading) {
@@ -170,6 +213,54 @@ private fun Header(state: DashboardUiState, onRefresh: () -> Unit, onLogout: () 
         IconButton(onClick = onLogout) {
             Icon(Icons.AutoMirrored.Filled.ExitToApp, stringResource(R.string.action_logout), tint = InkMuted)
         }
+    }
+}
+
+/** The startup screen's mark on its ink green, at header size. */
+@Composable
+private fun BrandMark() {
+    Box(
+        Modifier.size(32.dp).clip(RoundedCornerShape(9.dp)).background(StatusBar),
+        contentAlignment = Alignment.Center,
+    ) {
+        // The drawable has wide adaptive icon margins, so it is drawn larger than the tile.
+        Image(
+            painter = painterResource(R.drawable.ic_launcher_foreground),
+            contentDescription = null,
+            modifier = Modifier.requiredSize(52.dp),
+        )
+    }
+}
+
+/** Source code link and installed version, on one quiet line. */
+@Composable
+private fun Footer() {
+    val context = LocalContext.current
+    val version = remember(context) {
+        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull()
+    }
+    val noBrowser = stringResource(R.string.no_browser)
+    val address = stringResource(R.string.github_address)
+
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconButton(onClick = {
+            try {
+                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://$address")))
+            } catch (e: ActivityNotFoundException) {
+                Toast.makeText(context, noBrowser, Toast.LENGTH_SHORT).show()
+            }
+        }) {
+            Icon(painterResource(R.drawable.ic_github), stringResource(R.string.github_description), tint = InkMuted)
+        }
+        Text(
+            stringResource(R.string.version_label, version ?: MISSING),
+            style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp),
+            color = InkMuted,
+        )
     }
 }
 
@@ -310,9 +401,9 @@ private fun QuotaCard(data: ServiceDashboard, state: DashboardUiState, onRetry: 
 @Composable
 private fun ContractCard(data: ServiceDashboard) {
     val left = data.contractDaysLeft
+    val used = data.contractDaysUsed
     val total = data.packageDurationDays?.takeIf { it > 0 }
-    val percent = data.contractRemainingPercent
-        ?: if (left != null && total != null) (left * 100 / total).coerceIn(0, 100) else null
+    val percent = data.contractPercentLeft
 
     Card {
         CardTitle(stringResource(R.string.label_contract)) {
@@ -351,13 +442,42 @@ private fun ContractCard(data: ServiceDashboard) {
         }
         if (total != null) {
             Spacer(Modifier.height(6.dp))
-            Row(Modifier.fillMaxWidth()) {
-                val used = Insights.daysUsed(total, left)
-                Box(Modifier.weight(1f)) {
-                    used?.let { Caption(pluralStringResource(R.plurals.days_used, it, it)) }
+            Caption(
+                if (used != null) {
+                    stringResource(R.string.days_used_of_total, used.toString(), total.toString())
+                } else {
+                    pluralStringResource(R.plurals.days_total, total, total)
                 }
-                Caption(pluralStringResource(R.plurals.days_total, total, total))
+            )
+        }
+    }
+}
+
+@Composable
+private fun SpeedCard(last: SpeedResult?, onTest: () -> Unit) {
+    Card {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.speed_title), style = MaterialTheme.typography.titleMedium, color = Ink)
+                if (last == null) {
+                    Caption(stringResource(R.string.speed_never))
+                } else {
+                    Caption(
+                        stringResource(
+                            R.string.speed_last,
+                            formatMbps(last.downloadMbps),
+                            formatMbps(last.uploadMbps),
+                            formatMbps(last.pingMs),
+                        )
+                    )
+                    Text(
+                        formatWhen(last.measuredAt),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = InkMuted,
+                    )
+                }
             }
+            TextButton(onClick = onTest) { Text(stringResource(R.string.speed_start), color = Accent) }
         }
     }
 }
@@ -399,7 +519,6 @@ private fun formatContractTime(time: ContractTime): String {
     if (time.weeks > 0) parts += pluralStringResource(R.plurals.weeks, time.weeks, time.weeks)
     if (time.days > 0) parts += pluralStringResource(R.plurals.days, time.days, time.days)
     if (time.hours > 0) parts += stringResource(R.string.hours_short, time.hours.toString())
-    if (time.minutes > 0) parts += stringResource(R.string.minutes_short, time.minutes.toString())
     return parts.joinToString(" ").ifEmpty { MISSING }
 }
 

@@ -1,6 +1,16 @@
 package roomokh.android.ui.components
 
+import android.provider.Settings
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,6 +38,15 @@ import roomokh.android.ui.theme.StatusBar
  */
 @Composable
 fun StartupScreen() {
+    val context = LocalContext.current
+    val reducedMotion = remember(context) {
+        Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+    }
+    val tagline = remember { Animatable(if (reducedMotion) 1f else 0f) }
+    LaunchedEffect(Unit) {
+        if (!reducedMotion) tagline.animateTo(1f, tween(450, delayMillis = 250, easing = LinearOutSlowInEasing))
+    }
+
     Box(Modifier.fillMaxSize().background(StatusBar)) {
         Image(
             painter = painterResource(R.drawable.ic_launcher_foreground),
@@ -35,7 +54,7 @@ fun StartupScreen() {
             modifier = Modifier.align(Alignment.Center).requiredSize(288.dp),
         )
         Column(
-            modifier = Modifier.align(Alignment.Center).offset(y = 104.dp).padding(horizontal = 24.dp),
+            modifier = Modifier.align(Alignment.Center).offset(y = 128.dp).padding(horizontal = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
@@ -43,11 +62,17 @@ fun StartupScreen() {
                 style = MaterialTheme.typography.displaySmall,
                 color = Color.White,
             )
+            Spacer(Modifier.height(20.dp))
+            // Always laid out, so nothing above moves when it appears.
             Text(
                 text = stringResource(R.string.app_tagline),
                 style = MaterialTheme.typography.bodyMedium,
                 color = Color.White.copy(alpha = 0.8f),
                 textAlign = TextAlign.Center,
+                modifier = Modifier.graphicsLayer {
+                    alpha = tagline.value
+                    translationY = (1f - tagline.value) * 10.dp.toPx()
+                },
             )
         }
     }

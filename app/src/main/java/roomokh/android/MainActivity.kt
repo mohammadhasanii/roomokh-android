@@ -28,7 +28,7 @@ import roomokh.android.ui.theme.RoomokhTheme
 import roomokh.android.ui.theme.StatusBar
 import java.util.Locale
 
-private const val STARTUP_MS = 1_000L
+private const val STARTUP_MS = 1_600L
 
 class MainActivity : ComponentActivity() {
 

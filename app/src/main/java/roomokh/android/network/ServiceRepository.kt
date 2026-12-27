@@ -40,7 +40,7 @@ class ServiceRepository(
                             ApiResult.Failure(ErrorKind.SESSION_EXPIRED)
 
                         else -> {
-                            val dashboard = ServiceDashboardParser.parse(page.html)
+                            val dashboard = ServiceDashboardParser.parseRaw(page.html)
                             if (dashboard.isEmpty) {
                                 ApiResult.Failure(ErrorKind.PARSE)
                             } else {

@@ -72,12 +72,12 @@ class DashboardViewModel(
             when (val result = serviceRepository.loadDashboard()) {
                 is ApiResult.Success -> {
                     val raw = result.data
-                    val needsScripts = raw.remainingQuotaGb == null
+                    val needsScripts = raw.remainingQuotaGb == null || raw.hasPlaceholders
                     _uiState.update {
                         it.copy(
                             isLoading = false,
                             data = raw,
-                            quota = if (needsScripts) QuotaState.LOADING else QuotaState.READY,
+                            quota = if (raw.remainingQuotaGb == null) QuotaState.LOADING else QuotaState.READY,
                             daysToReset = QuotaReset.daysUntilReset(),
                             cycleLength = QuotaReset.cycleLength(),
                         )
@@ -110,7 +110,8 @@ class DashboardViewModel(
                 if (result.kind == ErrorKind.SESSION_EXPIRED) {
                     handleFailure(result, generation)
                 } else {
-                    _uiState.update { it.copy(quota = QuotaState.FAILED) }
+                    // A quota the server did send stays on screen.
+                    if (raw.remainingQuotaGb == null) _uiState.update { it.copy(quota = QuotaState.FAILED) }
                 }
         }
     }

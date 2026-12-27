@@ -53,8 +53,20 @@ class WebViewPageLoader(
             view.loadUrl(serviceUrl.toString())
 
             withTimeoutOrNull(TIMEOUT_MS) {
+                // A number that was filled in while we watched is final. A zero, or one
+                // there from the start, may be a placeholder: give scripts time first.
+                var sawEmpty = false
+                var settled = 0L
                 while (!state.loginRequired && !state.failed) {
-                    if (state.finished && view.hasNumericCredit()) break
+                    if (state.finished) {
+                        val credit = view.numericCredit()
+                        if (credit == null) {
+                            sawEmpty = true
+                        } else if (sawEmpty && credit != 0.0 || settled >= SETTLE_MS) {
+                            break
+                        }
+                        settled += POLL_MS
+                    }
                     delay(POLL_MS)
                 }
             }
@@ -148,9 +160,9 @@ class WebViewPageLoader(
         }
     }
 
-    private suspend fun WebView.hasNumericCredit(): Boolean =
+    private suspend fun WebView.numericCredit(): Double? =
         evaluate("(function(){var e=document.getElementById('credit');return e?e.textContent:''})()")
-            ?.toAsciiDigits()?.any { it in '0'..'9' } == true
+            ?.toAsciiDigits()?.replace('\u066B', '.')?.replace(",", "")?.trim()?.toDoubleOrNull()
 
     /** The string value of [script]; the WebView hands results back JSON encoded. */
     private suspend fun WebView.evaluate(script: String): String? {
@@ -163,5 +175,6 @@ class WebViewPageLoader(
     private companion object {
         const val TIMEOUT_MS = 20_000L
         const val POLL_MS = 500L
+        const val SETTLE_MS = 6_000L
     }
 }

@@ -7,6 +7,7 @@ import roomokh.android.core.toAsciiDigits
 import roomokh.android.data.model.ContractTime
 import roomokh.android.data.model.ServiceDashboard
 import roomokh.android.data.model.ServiceStatus
+import roomokh.android.speedtest.SpeedMath
 
 /**
  * Reads the server rendered service page. Every field is optional.
@@ -34,6 +35,37 @@ object ServiceDashboardParser {
         RegexOption.IGNORE_CASE,
     )
 
+    /**
+     * Parses the page as sent by the server, before any script has run. Values
+     * that an inline script overwrites, or a zero that may only be a starting
+     * value, are withheld so the rendered page can supply them.
+     */
+    fun parseRaw(html: String): ServiceDashboard {
+        val data = parse(html)
+        val document = Jsoup.parse(html)
+        val scripts = document.select("script").joinToString("\n") { it.data() }
+        fun placeholder(id: String, value: Number?) =
+            value != null && (value.toDouble() == 0.0 || assigns(scripts, id))
+
+        val credit = placeholder("credit", data.remainingQuotaGb)
+        val timed = placeholder("temp", data.timedTrafficGb)
+        val extra = placeholder("permanent", data.extraTrafficGb)
+        val days = placeholder("myRmDrSr-days", data.statedDaysLeft)
+        return data.copy(
+            remainingQuotaGb = data.remainingQuotaGb.takeUnless { credit },
+            timedTrafficGb = data.timedTrafficGb.takeUnless { timed },
+            extraTrafficGb = data.extraTrafficGb.takeUnless { extra },
+            statedDaysLeft = data.statedDaysLeft.takeUnless { days },
+            hasPlaceholders = credit || timed || extra || days,
+        )
+    }
+
+    /** True when a script writes into the element with [id]. */
+    private fun assigns(scripts: String, id: String): Boolean = Regex(
+        """(getElementById\(\s*["']$id["']\s*\)|querySelector\(\s*["']#$id["']\s*\))\s*\.\s*(innerHTML|innerText|textContent)\s*=[^=]""" +
+            """|\(\s*["']#$id["']\s*\)\s*\.\s*(html|text)\(\s*[^)\s]"""
+    ).containsMatchIn(scripts)
+
     fun parse(html: String): ServiceDashboard {
         val document = Jsoup.parse(html)
         val usernameLabel = document.select(".mySerDash-timeLabel")
@@ -52,6 +84,7 @@ object ServiceDashboardParser {
 
         return ServiceDashboard(
             username = usernameLabel?.let { valueAfter(it) }?.takeIf { it.isNotEmpty() },
+            planMbps = card.selectFirst(".mySerDash-serviceSubtitle")?.clean()?.let(SpeedMath::planMbps),
             remainingQuotaGb = parseQuota(document),
             packageVolumeGb = infoValue(card, LABEL_VOLUME)?.let { toGigabytes(it, it) },
             packageDurationDays = infoValue(card, LABEL_DURATION)?.let { firstInt(it) },

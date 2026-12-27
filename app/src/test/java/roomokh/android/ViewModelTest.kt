@@ -92,7 +92,7 @@ class ViewModelTest {
         )
         val state = viewModel.awaitState { it.data?.remainingQuotaGb != null }
         assertEquals(149.23, state.data!!.remainingQuotaGb!!, 0.001)
-        assertEquals(10, state.data!!.contractDaysLeft)
+        assertEquals(99, state.data!!.contractDaysLeft)
         assertEquals(QuotaState.READY, state.quota)
     }
 

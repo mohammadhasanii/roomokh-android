@@ -93,7 +93,7 @@ class ServiceDashboardParserTest {
         )
         assertEquals("01100000000", data.username)
         assertEquals(98.5, data.remainingQuotaGb!!, 0.001)
-        assertEquals(123, data.contractDaysLeft)
+        assertEquals(123, data.statedDaysLeft)
     }
 
     @Test

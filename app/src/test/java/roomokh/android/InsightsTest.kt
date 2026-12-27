@@ -34,13 +34,11 @@ class InsightsTest {
     }
 
     @Test
-    fun zonesAndUsedDays() {
+    fun zones() {
         assertEquals(Insights.Zone.GOOD, Insights.zone(54))
         assertEquals(Insights.Zone.EXCELLENT, Insights.zone(75))
         assertEquals(Insights.Zone.ENDING_SOON, Insights.zone(25))
         assertEquals(Insights.Zone.CRITICAL, Insights.zone(24))
-        assertEquals(165, Insights.daysUsed(360, 195))
-        assertNull(Insights.daysUsed(null, 195))
     }
 
     @Test

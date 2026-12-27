@@ -28,7 +28,6 @@
 
     <!-- Dashboard -->
     <string name="success_title">Login successful</string>
-    <string name="dashboard_title">My service</string>
     <string name="action_refresh">Refresh</string>
     <string name="status_online">Online</string>
     <string name="status_offline">Offline</string>
@@ -38,7 +37,6 @@
     <string name="label_contract">Service contract</string>
     <string name="contract_percent_remaining">%1$s%% remaining</string>
     <string name="hours_short">%1$s h</string>
-    <string name="minutes_short">%1$s min</string>
     <string name="username_value">Username %1$s</string>
     <string name="gb_left">GB left</string>
     <string name="quota_percent_of">%1$s%% of %2$s GB</string>
@@ -56,6 +54,34 @@
     <string name="zone_description">%1$s%% of the contract remaining: %2$s</string>
     <string name="label_timed_traffic">Timed traffic</string>
     <string name="label_extra_traffic">Extra traffic</string>
+    <string name="days_used_of_total">%1$s of %2$s days used</string>
+    <string name="speed_title">Speed test</string>
+    <string name="speed_start">Test speed</string>
+    <string name="speed_stop">Stop</string>
+    <string name="speed_again">Test again</string>
+    <string name="speed_never">Not tested yet</string>
+    <string name="speed_last">Down %1$s · Up %2$s Mbps · %3$s ms</string>
+    <string name="speed_ping">Ping</string>
+    <string name="speed_jitter">Jitter</string>
+    <string name="speed_download">Download</string>
+    <string name="speed_upload">Upload</string>
+    <string name="speed_mbps">Mbps</string>
+    <string name="speed_ms">ms</string>
+    <string name="speed_of_plan">%1$s of %2$s Mbps</string>
+    <string name="speed_data_used">Data used: %1$s</string>
+    <string name="speed_data_warning">This uses your monthly traffic: up to about 1.5 GB in each direction on a 1000 Mbps line (12 seconds each).</string>
+    <string name="speed_about">Measured against Cloudflare servers. The server may be outside Iran, so this reflects international speed. Wi-Fi can limit results.</string>
+    <string name="speed_vpn">VPN is on, so this measures the VPN\'s speed.</string>
+    <string name="speed_gauge_description">Current speed %1$s megabits per second</string>
+    <string name="speed_line_description">Speed over time in this phase</string>
+    <string name="speed_error_offline">No connection to the speed test server. Check your internet.</string>
+    <string name="speed_error_timeout">The connection stalled, so no result was recorded.</string>
+    <string name="speed_error_limited">The speed test server is limiting requests. Wait a little and retry.</string>
+    <string name="speed_error_server">The speed test server could not complete the test.</string>
+    <string name="version_label">v%1$s</string>
+    <string name="github_address" translatable="false">github.com/mohammadhasanii/roomokh-android</string>
+    <string name="github_description">Open GitHub repository</string>
+    <string name="no_browser">No browser found</string>
     <string name="action_logout">Log out</string>
     <string name="action_cancel">Cancel</string>
     <string name="logout_title">Log out?</string>
@@ -64,10 +90,6 @@
     <plurals name="days_until_reset">
         <item quantity="one">%d day to reset</item>
         <item quantity="other">%d days to reset</item>
-    </plurals>
-    <plurals name="days_used">
-        <item quantity="one">%d day used</item>
-        <item quantity="other">%d days used</item>
     </plurals>
     <plurals name="days_total">
         <item quantity="one">%d day total</item>

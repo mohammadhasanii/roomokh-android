@@ -15,6 +15,9 @@ import roomokh.android.session.KeystoreCipher
 import roomokh.android.session.PhoneStore
 import roomokh.android.session.SessionManager
 import roomokh.android.session.SessionStore
+import roomokh.android.speedtest.PreferencesSpeedStore
+import roomokh.android.speedtest.SpeedStore
+import roomokh.android.speedtest.SpeedTestEngine
 import java.io.File
 
 /**
@@ -56,6 +59,11 @@ class AppContainer(context: Context) {
     private val authApi = AuthApi(apiClient.client, json)
 
     val authRepository = AuthRepository(authApi, sessionManager)
+
+    val speedStore: SpeedStore = PreferencesSpeedStore(context.applicationContext)
+
+    /** Has its own client: nothing from the portal session goes with it. */
+    val speedEngine = SpeedTestEngine()
 
     val serviceRepository = ServiceRepository(authApi, pageLoader)
 

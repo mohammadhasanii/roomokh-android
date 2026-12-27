@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-/** A neutral palette with one restrained teal accent, in a light and a dark variant. */
+/** A neutral palette with one restrained green accent, in a light and a dark variant. */
 data class Palette(
     val background: Color,
     val surface: Color,
@@ -30,14 +30,14 @@ val LightPalette = Palette(
     outline = Color(0xFFDDE1E4),
     ink = Color(0xFF17191C),
     inkMuted = Color(0xFF565D66),
-    accent = Color(0xFF0F766E),
+    accent = Color(0xFF14694F),
     onAccent = Color(0xFFFFFFFF),
     danger = Color(0xFFB3261E),
     dangerSurface = Color(0xFFFCEEEE),
-    success = Color(0xFF1B7A3D),
-    successSurface = Color(0xFFE9F6EE),
+    success = Color(0xFF3F7D0C),
+    successSurface = Color(0xFFEFF6E6),
     warning = Color(0xFF8A5A00),
-    statusBar = Color(0xFF0F766E),
+    statusBar = Color(0xFF0B3D33),
 )
 
 val DarkPalette = Palette(
@@ -47,14 +47,14 @@ val DarkPalette = Palette(
     outline = Color(0xFF3A4046),
     ink = Color(0xFFECEEF0),
     inkMuted = Color(0xFFA7AEB6),
-    accent = Color(0xFF5CC2B7),
-    onAccent = Color(0xFF00302C),
+    accent = Color(0xFFB9F27C),
+    onAccent = Color(0xFF0B2A22),
     danger = Color(0xFFF2B8B5),
     dangerSurface = Color(0xFF3A1F1E),
-    success = Color(0xFF7DD19A),
+    success = Color(0xFF3DDC84),
     successSurface = Color(0xFF17301F),
     warning = Color(0xFFF2C266),
-    statusBar = Color(0xFF115E59),
+    statusBar = Color(0xFF0B3D33),
 )
 
 val LocalPalette = staticCompositionLocalOf { LightPalette }
