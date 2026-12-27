@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <exclude domain="sharedpref" path="." />
+    <exclude domain="file" path="session.bin" />
+    <exclude domain="file" path="phone.bin" />
+    <exclude domain="file" path="session.bin.tmp" />
+    <exclude domain="root" path="app_webview/" />
+</full-backup-content>

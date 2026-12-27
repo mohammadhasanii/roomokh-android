@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- The splash matches the status bar so its white icons stay readable. -->
+    <style name="Theme.Roomokh" parent="Base.Theme.Roomokh">
+        <item name="android:windowSplashScreenBackground">@color/status_bar</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+    </style>
+
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="file" path="session.bin" />
+        <exclude domain="file" path="phone.bin" />
+        <exclude domain="file" path="session.bin.tmp" />
+        <exclude domain="root" path="app_webview/" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="file" path="session.bin" />
+        <exclude domain="file" path="phone.bin" />
+        <exclude domain="file" path="session.bin.tmp" />
+        <exclude domain="root" path="app_webview/" />
+    </device-transfer>
+</data-extraction-rules>

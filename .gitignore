@@ -1,0 +1,23 @@
+# Build output
+build/
+**/build/
+captures/
+.externalNativeBuild
+.cxx
+*.apk
+*.aab
+
+# Gradle, Kotlin, IDE and local tooling
+.gradle/
+.kotlin/
+.idea/
+*.iml
+.claude/
+.DS_Store
+
+# Machine-specific, private data and signing material
+local.properties
+captcha-samples/
+*.jks
+*.keystore
+keystore.properties

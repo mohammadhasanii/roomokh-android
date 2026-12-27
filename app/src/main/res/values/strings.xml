@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Roomokh</string>
+    <string name="app_tagline">Sanity for your telecom panel</string>
+
+    <!-- Login screen -->
+    <string name="login_title">Roomokh</string>
+    <string name="login_subtitle">Enter your mobile number to receive a verification code.</string>
+    <string name="label_mobile">Mobile number</string>
+    <string name="hint_mobile">09xxxxxxxxx</string>
+    <string name="label_captcha">Security code</string>
+    <string name="mobile_clear">Clear mobile number</string>
+    <string name="hint_captcha">Number in the image</string>
+    <string name="captcha_refresh">Refresh security code</string>
+    <string name="captcha_image">Security code image</string>
+    <string name="captcha_autofilled">Filled automatically. Please check it.</string>
+    <string name="action_send_code">Send code</string>
+    <string name="action_retry">Retry</string>
+
+    <!-- OTP screen -->
+    <string name="otp_title">Verification code</string>
+    <string name="otp_sent_to">Enter the 4-digit code sent to this number</string>
+    <string name="otp_label">4-digit code</string>
+    <string name="action_verify">Verify and sign in</string>
+    <string name="action_back">Back</string>
+    <string name="action_resend">Resend code</string>
+    <string name="otp_resend_in">Resend available in %1$s</string>
+
+    <!-- Dashboard -->
+    <string name="success_title">Login successful</string>
+    <string name="dashboard_title">My service</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="status_online">Online</string>
+    <string name="status_offline">Offline</string>
+    <string name="status_unknown">Unknown</string>
+    <string name="label_quota">Monthly quota</string>
+    <string name="gigabytes">%1$s GB</string>
+    <string name="label_contract">Service contract</string>
+    <string name="contract_percent_remaining">%1$s%% remaining</string>
+    <string name="hours_short">%1$s h</string>
+    <string name="minutes_short">%1$s min</string>
+    <string name="username_value">Username %1$s</string>
+    <string name="gb_left">GB left</string>
+    <string name="quota_percent_of">%1$s%% of %2$s GB</string>
+    <string name="quota_used">%1$s GB used</string>
+    <string name="quota_per_day">About %1$s GB/day until reset</string>
+    <string name="quota_package">%1$s GB package</string>
+    <string name="quota_loading">Loading quota…</string>
+    <string name="quota_failed">Couldn\'t load quota</string>
+    <string name="ring_description">%1$s of %2$s gigabytes left this month</string>
+    <string name="cycle_day">Day %1$s of %2$s</string>
+    <string name="zone_excellent">Excellent</string>
+    <string name="zone_good">Good</string>
+    <string name="zone_ending_soon">Ending soon</string>
+    <string name="zone_critical">Critical</string>
+    <string name="zone_description">%1$s%% of the contract remaining: %2$s</string>
+    <string name="label_timed_traffic">Timed traffic</string>
+    <string name="label_extra_traffic">Extra traffic</string>
+    <string name="action_logout">Log out</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="logout_title">Log out?</string>
+    <string name="logout_message">You will need a new verification code to sign in again.</string>
+
+    <plurals name="days_until_reset">
+        <item quantity="one">%d day to reset</item>
+        <item quantity="other">%d days to reset</item>
+    </plurals>
+    <plurals name="days_used">
+        <item quantity="one">%d day used</item>
+        <item quantity="other">%d days used</item>
+    </plurals>
+    <plurals name="days_total">
+        <item quantity="one">%d day total</item>
+        <item quantity="other">%d days total</item>
+    </plurals>
+    <plurals name="days_left">
+        <item quantity="one">%d day left</item>
+        <item quantity="other">%d days left</item>
+    </plurals>
+    <plurals name="years">
+        <item quantity="one">%d year</item>
+        <item quantity="other">%d years</item>
+    </plurals>
+    <plurals name="months">
+        <item quantity="one">%d month</item>
+        <item quantity="other">%d months</item>
+    </plurals>
+    <plurals name="weeks">
+        <item quantity="one">%d week</item>
+        <item quantity="other">%d weeks</item>
+    </plurals>
+    <plurals name="days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+
+    <!-- Validation -->
+    <string name="error_mobile_length">The mobile number must be 11 digits.</string>
+    <string name="error_captcha_empty">Enter the security code.</string>
+    <string name="error_otp_length">The verification code must be 4 digits.</string>
+
+    <!-- Errors -->
+    <string name="error_network">Cannot reach the server. Check your internet connection.</string>
+    <string name="error_timeout">The server took too long to respond. Try again.</string>
+    <string name="error_session_expired">Your session has expired. Please sign in again.</string>
+    <string name="error_http">Server error (%1$s). Please try again.</string>
+    <string name="error_parse">The server response could not be read.</string>
+    <string name="error_unexpected">Something went wrong. Try again.</string>
+    <string name="error_no_service_data">No service information was found on the page.</string>
+    <string name="error_server_generic">The server rejected the request. Please try again.</string>
+    <string name="error_too_many_attempts">Too many attempts. Wait a moment and try again.</string>
+    <string name="error_expired">The code or session has expired. Please try again.</string>
+    <string name="error_wrong_captcha">Incorrect security code.</string>
+    <string name="error_wrong_code">Incorrect verification code.</string>
+    <string name="error_mobile_rejected">The mobile number was not accepted.</string>
+</resources>
